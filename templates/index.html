@@ -73,7 +73,7 @@
                     </td>
                     <td>
                         <form action="/eliminar/{{ t['id'] }}" method="POST">
-                            <button type="submit" class="btn-del">Eliminar</button>
+                            <button type="submit" class="btn-del" onclick="return confirm('¿Seguro que deseas eliminar esta tarea?')">Eliminar</button>                    
                         </form>
                     </td>
                 </tr>
