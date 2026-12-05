@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>TaskManager - TechSolutions</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>TaskManager - Gestión de Tareas</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+            {% for category, message in messages %}
+              <div class="alert {{ category }}">{{ message }}</div>
+            {% endfor %}
+          {% endif %}
+        {% endwith %}
+
+        <!-- Formulario Nueva Tarea (RF01, RF06) -->
+        <form action="/agregar" method="POST" class="card">
+            <h3>Nueva Tarea</h3>
+            <input type="text" name="nombre" placeholder="Nombre de la tarea *" required>
+            <input type="text" name="descripcion" placeholder="Descripción de la actividad">
+            <select name="prioridad">
+                <option value="Alta">Prioridad: Alta</option>
+                <option value="Media" selected>Prioridad: Media</option>
+                <option value="Baja">Prioridad: Baja</option>
+            </select>
+            <button type="submit">Guardar Tarea</button>
+        </form>
+
+        <!-- Listado de Tareas (RF02, RF03, RF04, RF05) -->
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tarea</th>
+                    <th>Descripción</th>
+                    <th>Prioridad</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for t in tareas %}
+                <tr>
+                    <td>{{ t['id'] }}</td>
+                    <td>
+                        <form action="/editar/{{ t['id'] }}" method="POST" class="inline-form">
+                            <input type="text" name="nombre" value="{{ t['nombre'] }}" required>
+                    </td>
+                    <td>
+                            <input type="text" name="descripcion" value="{{ t['descripcion'] }}">
+                    </td>
+                    <td>
+                            <select name="prioridad">
+                                <option value="Alta" {% if t['prioridad']=='Alta' %}selected{% endif %}>Alta</option>
+                                <option value="Media" {% if t['prioridad']=='Media' %}selected{% endif %}>Media</option>
+                                <option value="Baja" {% if t['prioridad']=='Baja' %}selected{% endif %}>Baja</option>
+                            </select>
+                            <button type="submit" class="btn-edit">Guardar</button>
+                        </form>
+                    </td>
+                    <td>
+                        <form action="/estado/{{ t['id'] }}" method="POST">
+                            <select name="estado" onchange="this.form.submit()">
+                                <option value="Pendiente" {% if t['estado']=='Pendiente' %}selected{% endif %}>Pendiente</option>
+                                <option value="En proceso" {% if t['estado']=='En proceso' %}selected{% endif %}>En proceso</option>
+                                <option value="Terminada" {% if t['estado']=='Terminada' %}selected{% endif %}>Terminada</option>
+                            </select>
+                        </form>
+                    </td>
+                    <td>
+                        <form action="/eliminar/{{ t['id'] }}" method="POST">
+                            <button type="submit" class="btn-del">Eliminar</button>
+                        </form>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
